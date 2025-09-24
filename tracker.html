@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Application Tracker | Smart Map Welfare</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2a7ae4;
+      color: white;
+      padding: 1em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav a {
+      color: white;
+      margin-left: 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 600px;
+      margin: 50px auto;
+      background: white;
+      padding: 2em;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 1em;
+    }
+    label {
+      display: block;
+      margin-top: 1em;
+      font-weight: bold;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 0.5em;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    button {
+      background-color: #2a7ae4;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 1.5em;
+    }
+    .status-box {
+      background: #e8f6ff;
+      padding: 1em;
+      margin-top: 1.5em;
+      border-left: 5px solid #2a7ae4;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Smart Map Welfare</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="schemes.html">Schemes</a>
+      <a href="tracker.html">Tracker</a>
+      <a href="grievance.html">Grievance</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Track Your Application</h2>
+    <form id="trackForm">
+      <label for="aadhaar">Aadhaar Number:</label>
+      <input type="text" id="aadhaar" maxlength="12" pattern="\d{12}" placeholder="Enter 12-digit Aadhaar" required />
+
+      <label for="scheme">Scheme Name:</label>
+      <input type="text" id="scheme" placeholder="e.g. PM Awas Yojana" required />
+
+      <button type="submit">Check Status</button>
+    </form>
+
+    <div id="statusResult"></div>
+  </div>
+
+  <script>
+    document.getElementById("trackForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const aadhaar = document.getElementById("aadhaar").value.trim();
+      const scheme = document.getElementById("scheme").value.trim();
+      const statusBox = document.getElementById("statusResult");
+
+      // Simulated logic (for demo)
+      let status = "Pending Verification";
+      if (aadhaar.endsWith("1") || aadhaar.endsWith("3")) {
+        status = "Approved - Payment Processing";
+      } else if (aadhaar.endsWith("5") || aadhaar.endsWith("8")) {
+        status = "Rejected - Invalid Document";
+      }
+
+      statusBox.innerHTML = `
+        <div class="status-box">
+          <h3>Status for ${scheme}</h3>
+          <p><strong>Aadhaar:</strong> ${aadhaar}</p>
+          <p><strong>Status:</strong> ${status}</p>
+        </div>
+      `;
+    });
+  </script>
+
+</body>
+</html>
+
+  

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scheme Recommendation Form | Smart Map Welfare</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2a7ae4;
+      color: white;
+      padding: 1em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav a {
+      color: white;
+      margin-left: 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .content {
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      padding: 2em;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 1em;
+    }
+    label {
+      display: block;
+      margin: 1em 0 0.5em;
+      font-weight: 600;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 1em;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    button {
+      background-color: #2a7ae4;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #languageSwitcher {
+      float: right;
+      margin-top: -3.5em;
+      background-color: white;
+      color: #2a7ae4;
+      font-weight: bold;
+      border: 2px solid #2a7ae4;
+    }
+    .loading {
+      text-align: center;
+      padding: 20px;
+    }
+    .error {
+      color: red;
+      text-align: center;
+    }
+    .scheme-card {
+      background: #eaf3ff;
+      padding: 1em;
+      margin: 1em 0;
+      border-left: 4px solid #2a7ae4;
+      border-radius: 5px;
+    }
+    .scheme-card h3 {
+      margin-top: 0;
+    }
+    .scheme-card a {
+      color: #2a7ae4;
+      text-decoration: none;
+    }
+    .scheme-card a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Smart Map Welfare</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="schemes-updated.html">Schemes</a>
+      <a href="tracker-updated.html">Tracker</a>
+      <a href="grievance-updated.html">Grievance</a>
+    </nav>
+  </header>
+
+  <div class="content">
+    <h2>Scheme Recommendation Form</h2>
+
+    <!-- Language Switcher -->
+    <select id="languageSwitcher" onchange="translatePage(this.value)">
+      <option value="en">English</option>
+      <option value="ta">தமிழ்</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+
+    <form id="schemeForm">
+      <label for="income">Annual Income:</label>
+      <input type="number" id="income" name="income" required>
+
+      <label for="location">Location (District/State):</label>
+      <input type="text" id="location" name="location" required>
+
+      <label for="category">Community Category:</label>
+      <select id="category" name="category" required>
+        <option value="">-- Select Category --</option>
+        <option value="general">General</option>
+        <option value="sc">Scheduled Caste (SC)</option>
+        <option value="st">Scheduled Tribe (ST)</option>
+        <option value="obc">Other Backward Class (OBC)</option>
+      </select>
+
+      <label for="schemeType">Type of Scheme You Are Looking For:</label>
+      <select id="schemeType" name="schemeType" required>
+        <option value="">-- Select Scheme Type --</option>
+        <option value="education">Education</option>
+        <option value="scholarship">Scholarship</option>
+        <option value="social_welfare">Social Welfare</option>
+        <option value="healthcare">Healthcare</option>
+        <option value="housing">Housing</option>
+        <option value="loan">Loan (Education/Business)</option>
+        <option value="women_child">Women & Child Welfare</option>
+        <option value="senior_citizen">Senior Citizen Support</option>
+        <option value="employment">Employment Assistance</option>
+      </select>
+
+      <button type="submit">Check Eligibility</button>
+    </form>
+
+    <div id="recommendations"></div>
+  </div>
+
+  <script>
+    // Voice greeting on load
+    window.onload = () => {
+      const message = "Welcome to Smart Map Welfare. Please fill out this form to get scheme recommendations tailored for you.";
+      const utterance = new SpeechSynthesisUtterance(message);
+      speechSynthesis.speak(utterance);
+    };
+
+    // Language switch demo
+    function translatePage(lang) {
+      alert("Language switch to " + lang + " would happen here (demo).");
+    }
+
+    // Form handler with backend integration
+    document.getElementById('schemeForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const income = parseInt(document.getElementById("income").value);
+      const category = document.getElementById("category").value;
+      const schemeType = document.getElementById("schemeType").value;
+
+      // Show loading
+      const recommendationsDiv = document.getElementById("recommendations");
+      recommendationsDiv.innerHTML = '<div class="loading">Loading recommendations...</div>';
+
+      try {
+        // Fetch schemes from backend
+        const response = await fetch('http://localhost:5000/api/schemes');
+        if (!response.ok) throw new Error('Failed to fetch schemes');
+        
+        const schemes = await response.json();
+        
+        // Filter schemes based on criteria
+        const filteredSchemes = schemes.filter(scheme => {
+          const matchesType = scheme.name.toLowerCase().includes(schemeType.toLowerCase());
+          const matchesCategory = !scheme.eligibility.categories || 
+            scheme.eligibility.categories.includes(category) || 
+            scheme.eligibility.categories.includes('general');
+          const matchesIncome = !scheme.eligibility.income || 
+            (income >= scheme.eligibility.income.min && income <= scheme.eligibility.income.max);
+          
+          return matchesType && matchesCategory && matchesIncome;
+        });
+
+        // Display results
+        recommendationsDiv.innerHTML = '';
+        
+        if (filteredSchemes.length === 0) {
+          recommendationsDiv.innerHTML = '<p>No matching schemes found for your details.</p>';
+        } else {
+          filteredSchemes.forEach(scheme => {
+            const card = document.createElement("div");
+            card.className = "scheme-card";
+            card.innerHTML = `
+              <h3>${scheme.name}</h3>
+              <p>${scheme.description}</p>
+              <p><strong>Benefits:</strong> ${scheme.benefits}</p>
+              <p><strong>Eligibility:</strong> ${scheme.eligibility.categories?.join(', ') || 'All categories'}</p>
+              <a href="${scheme.applicationProcess}" target="_blank">Apply Now</a>
+            `;
+            recommendationsDiv.appendChild(card);
+          });
+        }
+      } catch (error) {
+        recommendationsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

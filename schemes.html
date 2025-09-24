@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scheme Recommendation Form | Smart Map Welfare</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2a7ae4;
+      color: white;
+      padding: 1em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav a {
+      color: white;
+      margin-left: 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .content {
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      padding: 2em;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 1em;
+    }
+    label {
+      display: block;
+      margin: 1em 0 0.5em;
+      font-weight: 600;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 1em;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    button {
+      background-color: #2a7ae4;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #languageSwitcher {
+      float: right;
+      margin-top: -3.5em;
+      background-color: white;
+      color: #2a7ae4;
+      font-weight: bold;
+      border: 2px solid #2a7ae4;
+    }
+  </style>
+</head>
+<body>
+
+    <h2>Scheme Recommendation Form</h2>
+  <div class="content">
+    
+
+
+    <!-- Language Switcher -->
+    <select id="languageSwitcher" onchange="translatePage(this.value)">
+      <option value="en">English</option>
+      <option value="ta">தமிழ்</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+
+    <form id="schemeForm">
+      <label for="income">Annual Income:</label>
+      <input type="number" id="income" name="income" required>
+
+      <label for="location">Location (District/State):</label>
+      <input type="text" id="location" name="location" required>
+
+      <label for="category">Community Category:</label>
+      <select id="category" name="category" required>
+        <option value="">-- Select Category --</option>
+        <option value="general">General</option>
+        <option value="sc">Scheduled Caste (SC)</option>
+        <option value="st">Scheduled Tribe (ST)</option>
+        <option value="obc">Other Backward Class (OBC)</option>
+      </select>
+
+      <label for="schemeType">Type of Scheme You Are Looking For:</label>
+      <select id="schemeType" name="schemeType" required>
+        <option value="">-- Select Scheme Type --</option>
+        <option value="education">Education</option>
+        <option value="scholarship">Scholarship</option>
+        <option value="social_welfare">Social Welfare</option>
+        <option value="healthcare">Healthcare</option>
+        <option value="housing">Housing</option>
+        <option value="loan">Loan (Education/Business)</option>
+        <option value="women_child">Women & Child Welfare</option>
+        <option value="senior_citizen">Senior Citizen Support</option>
+        <option value="employment">Employment Assistance</option>
+      </select>
+
+      <button type="submit">Check Eligibility</button>
+    </form>
+  </div>
+
+  <script>
+    // Voice greeting on load
+    window.onload = () => {
+      const message = "Welcome to Smart Map Welfare. Please fill out this form to get scheme recommendations tailored for you.";
+      const utterance = new SpeechSynthesisUtterance(message);
+      speechSynthesis.speak(utterance);
+    };
+
+    // Language switch demo
+    function translatePage(lang) {
+      alert("Language switch to " + lang + " would happen here (demo).");
+    }
+
+    // Form handler (for demo)
+   // Form handler (recommendation logic)
+document.getElementById('schemeForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const income = parseInt(document.getElementById("income").value);
+  const category = document.getElementById("category").value;
+  const schemeType = document.getElementById("schemeType").value;
+
+  // Clear previous results if any
+  let existing = document.getElementById("recommendations");
+  if (existing) existing.remove();
+
+  const output = document.createElement("div");
+  output.id = "recommendations";
+  output.style.marginTop = "2em";
+  document.querySelector(".content").appendChild(output);
+
+  let schemes = [];
+
+  if (schemeType === "scholarship") {
+    if (income < 250000 && ["sc", "st", "obc"].includes(category)) {
+      schemes.push({
+        name: "Post Matric Scholarship",
+        desc: "For SC/ST/OBC students with income < ₹2.5L.",
+        link: "https://scholarships.gov.in/"
+      });
+    } else {
+      schemes.push({
+        name: "Merit-Based Scholarship",
+        desc: "For students with good academic performance.",
+        link: "https://scholarships.gov.in/"
+      });
+    }
+  }
+
+  if (schemeType === "loan") {
+    if (["sc", "st"].includes(category)) {
+      schemes.push({
+        name: "Stand-Up India",
+        desc: "Loans up to ₹1 Cr for SC/ST entrepreneurs.",
+        link: "https://www.standupmitra.in/"
+      });
+    } else {
+      schemes.push({
+        name: "MUDRA Loan (Shishu)",
+        desc: "Loans up to ₹50,000 for small businesses.",
+        link: "https://www.mudra.org.in/"
+      });
+    }
+  }
+
+  if (schemeType === "housing" && income < 300000) {
+    schemes.push({
+      name: "PM Awas Yojana – Gramin",
+      desc: "₹1.2L support for rural housing for low-income families.",
+      link: "https://pmayg.nic.in/"
+    });
+  }
+
+  if (schemeType === "healthcare") {
+    schemes.push({
+      name: "Ayushman Bharat",
+      desc: "₹5L health insurance for eligible families.",
+      link: "https://pmjay.gov.in/"
+    });
+  }
+
+  if (schemeType === "employment" && income < 300000) {
+    schemes.push({
+      name: "PM Kaushal Vikas Yojana",
+      desc: "Free skill development & job training.",
+      link: "https://www.pmkvyofficial.org/"
+    });
+  }
+
+  // Display Results
+  if (schemes.length === 0) {
+    output.innerHTML = "<p>No matching schemes found for your details.</p>";
+  } else {
+    schemes.forEach(s => {
+      const card = document.createElement("div");
+      card.style.background = "#eaf3ff";
+      card.style.padding = "1em";
+      card.style.margin = "1em 0";
+      card.style.borderLeft = "4px solid #2a7ae4";
+      card.style.borderRadius = "5px";
+
+      card.innerHTML = `
+        <h3>${s.name}</h3>
+        <p>${s.desc}</p>
+        <a href="${s.link}" target="_blank">Apply Now</a>
+      `;
+      output.appendChild(card);
+    });
+  }
+});
+
+  </script>
+ 
+
+  
+
+</body>
+</html>
+

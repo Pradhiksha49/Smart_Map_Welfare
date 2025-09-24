@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Grievance Redressal | Smart Map Welfare</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2a7ae4;
+      color: white;
+      padding: 1em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav a {
+      color: white;
+      margin-left: 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 600px;
+      margin: 50px auto;
+      background: white;
+      padding: 2em;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 1em;
+    }
+    label {
+      display: block;
+      margin-top: 1em;
+      font-weight: bold;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 0.5em;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    button {
+      background-color: #2a7ae4;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 1.5em;
+    }
+    .success-box {
+      background: #e8ffe8;
+      padding: 1em;
+      margin-top: 1.5em;
+      border-left: 5px solid #28a745;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Smart Map Welfare</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="schemes.html">Schemes</a>
+      <a href="tracker.html">Tracker</a>
+      <a href="grievance.html">Grievance</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Submit Your Grievance</h2>
+    <form id="grievanceForm">
+      <label for="name">Your Name:</label>
+      <input type="text" id="name" required />
+
+      <label for="contact">Email or Phone:</label>
+      <input type="text" id="contact" required />
+
+      <label for="issue">Describe Your Issue:</label>
+      <textarea id="issue" rows="4" required></textarea>
+
+      <button type="submit">Submit Grievance</button>
+    </form>
+
+    <div id="grievanceStatus"></div>
+  </div>
+
+  <script>
+    document.getElementById("grievanceForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const contact = document.getElementById("contact").value.trim();
+      const issue = document.getElementById("issue").value.trim();
+      const statusDiv = document.getElementById("grievanceStatus");
+
+      if (name && contact && issue) {
+        statusDiv.innerHTML = `
+          <div class="success-box">
+            <h3>Thank you, ${name}!</h3>
+            <p>Your grievance has been received. Our team will reach out to you at <strong>${contact}</strong>.</p>
+            <p><strong>Reference ID:</strong> GRV-${Math.floor(Math.random() * 1000000)}</p>
+          </div>
+        `;
+        document.getElementById("grievanceForm").reset();
+      }
+    });
+  </script>
+
+</body>
+</html>
+
+
+  
